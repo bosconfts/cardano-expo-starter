@@ -38,6 +38,8 @@ You need Node.js 22, an Android phone with VESPR set to preprod, and [Android St
 
 VESPR's iOS app does not accept the same-device link yet. Use the QR code there.
 
+If VESPR asks you to finish the current connection right after you disconnected, wait a few seconds and connect again. VESPR only learns about the disconnection once it is open.
+
 ## Use the hook
 
 Wrap your app in the provider, as [App.tsx](App.tsx) does, then:

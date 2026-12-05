@@ -29,6 +29,10 @@ export function ConnectScreen() {
           <Text style={styles.text}>
             Approve in VESPR. Wallet on another phone? Scan this with its camera.
           </Text>
+          <Text style={styles.text}>
+            If VESPR asks you to finish the current connection, wait a few seconds, cancel here and
+            try again.
+          </Text>
         </View>
       )}
 
