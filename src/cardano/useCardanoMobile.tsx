@@ -11,7 +11,7 @@ import { Buffer } from 'buffer';
 import { AppState, Linking } from 'react-native';
 
 import { bech32ToHex } from './address';
-import { decodeLovelace, decodeUtxo, type Utxo } from './cbor';
+import { fetchFunds, type Funds } from './chain';
 import { CardanoWalletError } from './errors';
 import type { CardanoSession, CardanoTransport, DataSignature, PairingRequest } from './types';
 
@@ -31,9 +31,8 @@ export interface CardanoMobile {
   disconnect(): Promise<void>;
   /** Signs a text message (CIP-8) with the connected address. */
   signData(message: string): Promise<DataSignature>;
-  /** Total balance in lovelace. */
-  getBalance(): Promise<bigint>;
-  getUtxos(): Promise<Utxo[]>;
+  /** Balance and UTxOs, read from the chain. Works with the wallet app closed. */
+  getFunds(): Promise<Funds>;
 }
 
 const CardanoMobileContext = createContext<CardanoMobile | null>(null);
@@ -112,15 +111,11 @@ export function CardanoMobileProvider({
     [transport, address],
   );
 
-  const getBalance = useCallback(
-    async () => decodeLovelace(await transport.request<string>('getBalance')),
-    [transport],
-  );
-
-  const getUtxos = useCallback(
-    async () => ((await transport.request<string[] | null>('getUtxos')) ?? []).map(decodeUtxo),
-    [transport],
-  );
+  const network = session?.network;
+  const getFunds = useCallback(async () => {
+    if (!address || !network) throw new CardanoWalletError('No wallet connected');
+    return fetchFunds(address, network);
+  }, [address, network]);
 
   const value = useMemo<CardanoMobile>(
     () => ({
@@ -133,10 +128,9 @@ export function CardanoMobileProvider({
       connect,
       disconnect,
       signData,
-      getBalance,
-      getUtxos,
+      getFunds,
     }),
-    [address, session, isConnecting, isReady, pairing, connect, disconnect, signData, getBalance, getUtxos],
+    [address, session, isConnecting, isReady, pairing, connect, disconnect, signData, getFunds],
   );
 
   return <CardanoMobileContext.Provider value={value}>{children}</CardanoMobileContext.Provider>;

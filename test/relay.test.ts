@@ -61,7 +61,7 @@ test.skipIf(!projectId)('connects, signs, rejects and disconnects', { timeout: 9
     // The OS drops the socket while the user is in the wallet app.
     void transport.resume().then(() => wallet.pair({ uri }));
   });
-  expect(session).toEqual({ address: ADDRESS, walletName: 'Simulated wallet' });
+  expect(session).toEqual({ address: ADDRESS, walletName: 'Simulated wallet', network: 'preprod' });
 
   let sent = 0;
   const signed = await transport.request('signData', [bech32ToHex(ADDRESS), 'c0de'], () => sent++);

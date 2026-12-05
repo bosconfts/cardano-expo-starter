@@ -63,8 +63,7 @@ function Wallet() {
 | `connect({ openWallet })` | Opens the wallet. Pass `false` to only show the QR code |
 | `disconnect()` | Ends the session, or cancels a pending connection |
 | `signData(message)` | Returns `{ signature, key }` |
-| `getBalance()` | Lovelace, as a `bigint` |
-| `getUtxos()` | Decoded UTxOs |
+| `getFunds()` | Returns `{ lovelace, utxos }`, read from the chain through the public [Koios](https://koios.rest) API, so it works with the wallet closed |
 
 `connect` and `signData` throw a `CardanoWalletError` when the user declines.
 

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { formatAda, useCardanoMobile, type DataSignature, type Utxo } from '../cardano';
+import { formatAda, useCardanoMobile, type DataSignature, type Funds } from '../cardano';
 import { Button, colors } from '../ui';
 
 export function WalletScreen() {
-  const { address, walletName, disconnect, getBalance, getUtxos, signData } = useCardanoMobile();
-  const [funds, setFunds] = useState<{ balance: bigint; utxos: Utxo[] } | null>(null);
+  const { address, walletName, disconnect, getFunds, signData } = useCardanoMobile();
+  const [funds, setFunds] = useState<Funds | null>(null);
   const [message, setMessage] = useState('Hello, Cardano!');
   const [signature, setSignature] = useState<DataSignature | null>(null);
   const [isSigning, setIsSigning] = useState(false);
@@ -15,16 +15,15 @@ export function WalletScreen() {
   const loadFunds = useCallback(async () => {
     setError(null);
     try {
-      const [balance, utxos] = await Promise.all([getBalance(), getUtxos()]);
-      setFunds({ balance, utxos });
+      setFunds(await getFunds());
     } catch (reason) {
       setError((reason as Error).message);
     }
-  }, [getBalance, getUtxos]);
+  }, [getFunds]);
 
   useEffect(() => {
     void loadFunds();
-  }, [loadFunds, address]);
+  }, [loadFunds]);
 
   async function handleSign() {
     setError(null);
@@ -51,7 +50,7 @@ export function WalletScreen() {
       </Card>
 
       <Card title="Balance">
-        <Text style={styles.balance}>{funds ? `${formatAda(funds.balance)} tADA` : '…'}</Text>
+        <Text style={styles.balance}>{funds ? `${formatAda(funds.lovelace)} tADA` : '…'}</Text>
         {funds?.utxos.map((utxo) => (
           <View key={`${utxo.txHash}#${utxo.index}`} style={styles.utxo}>
             <Text style={styles.mono}>

@@ -1,9 +1,12 @@
+export type CardanoNetwork = 'mainnet' | 'preprod' | 'preview';
+
 /** A wallet account approved by the user. */
 export interface CardanoSession {
   /** Bech32 address, e.g. `addr_test1...`. */
   address: string;
   /** Name the wallet reports for itself, e.g. `VESPR`. */
   walletName: string;
+  network: CardanoNetwork;
 }
 
 /** What the user needs to open the wallet and approve the connection. */
@@ -33,7 +36,7 @@ export interface CardanoTransport {
   /** Ends the session, or cancels a `connect` that is still waiting. */
   disconnect(): Promise<void>;
   /**
-   * Sends a CIP-30 call, e.g. `request('getBalance')`. `onSent` runs once the
+   * Sends a CIP-30 call, e.g. `request('signData', [...])`. `onSent` runs once the
    * wallet can see the request, which is the moment to bring it to the front.
    */
   request<T>(method: string, params?: unknown[], onSent?: () => void): Promise<T>;

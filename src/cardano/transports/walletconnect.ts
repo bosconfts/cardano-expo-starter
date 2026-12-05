@@ -3,14 +3,14 @@ import type { SessionTypes, SignClientTypes } from '@walletconnect/types';
 
 import { toBech32 } from '../address';
 import { CardanoWalletError, toWalletError } from '../errors';
-import type { CardanoSession, CardanoTransport, PairingRequest } from '../types';
+import type { CardanoNetwork, CardanoSession, CardanoTransport, PairingRequest } from '../types';
 
 /** CIP-34 chain IDs, as used by VESPR's WalletConnect SDK. */
-export const CARDANO_CHAINS = {
+export const CARDANO_CHAINS: Record<CardanoNetwork, string> = {
   mainnet: 'cip34:1-764824073',
   preprod: 'cip34:0-1',
   preview: 'cip34:0-2',
-} as const;
+};
 
 // Same proposal as VESPR's reference dApp (Catalyst Fund 14, #1400124).
 const METHODS = [
@@ -39,7 +39,7 @@ export interface WalletConnectOptions {
   projectId: string;
   /** How your app is presented in the wallet's approval screen. */
   metadata: SignClientTypes.Metadata;
-  network?: keyof typeof CARDANO_CHAINS;
+  network?: CardanoNetwork;
   /** Opens a URL in another app. In React Native: `Linking.openURL`. */
   openUrl: (url: string) => Promise<unknown>;
   /** URL scheme of the target wallet. Defaults to VESPR. */
@@ -52,11 +52,13 @@ export class WalletConnectTransport implements CardanoTransport {
   private listeners = new Set<(session: CardanoSession | null) => void>();
   private cancelPending: (() => void) | null = null;
   private waiting = 0;
+  private readonly network: CardanoNetwork;
   private readonly chainId: string;
   private readonly scheme: string;
 
   constructor(private readonly options: WalletConnectOptions) {
-    this.chainId = CARDANO_CHAINS[options.network ?? 'preprod'];
+    this.network = options.network ?? 'preprod';
+    this.chainId = CARDANO_CHAINS[this.network];
     this.scheme = options.walletScheme ?? 'vespr';
   }
 
@@ -224,6 +226,7 @@ export class WalletConnectTransport implements CardanoTransport {
     return {
       address: toBech32(this.accountOf(session) ?? ''),
       walletName: session.peer.metadata.name,
+      network: this.network,
     };
   }
 }

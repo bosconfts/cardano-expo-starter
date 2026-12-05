@@ -63,8 +63,7 @@ function Carteira() {
 | `connect({ openWallet })` | Abre a carteira. Passe `false` para só mostrar o QR code |
 | `disconnect()` | Encerra a sessão ou cancela uma conexão pendente |
 | `signData(message)` | Retorna `{ signature, key }` |
-| `getBalance()` | Lovelace, em `bigint` |
-| `getUtxos()` | UTxOs decodificados |
+| `getFunds()` | Retorna `{ lovelace, utxos }`, lidos da blockchain pela API pública [Koios](https://koios.rest), então funciona com a carteira fechada |
 
 `connect` e `signData` lançam um `CardanoWalletError` quando o usuário recusa.
 
