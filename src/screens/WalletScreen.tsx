@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatAda, useCardanoMobile, type DataSignature, type Funds } from '../cardano';
@@ -11,7 +11,6 @@ export function WalletScreen() {
   const [signature, setSignature] = useState<DataSignature | null>(null);
   const [isSigning, setIsSigning] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const lastAttempt = useRef(0);
 
   const loadFunds = useCallback(async () => {
     setError(null);
@@ -27,19 +26,15 @@ export function WalletScreen() {
   }, [loadFunds]);
 
   async function handleSign() {
-    // A wallet that was asleep can miss a request, so the user may send another.
-    const attempt = ++lastAttempt.current;
-    const isLatest = () => attempt === lastAttempt.current;
     setError(null);
     setSignature(null);
     setIsSigning(true);
     try {
-      const signed = await signData(message);
-      if (isLatest()) setSignature(signed);
+      setSignature(await signData(message));
     } catch (reason) {
-      if (isLatest()) setError((reason as Error).message);
+      setError((reason as Error).message);
     } finally {
-      if (isLatest()) setIsSigning(false);
+      setIsSigning(false);
     }
   }
 
@@ -78,13 +73,13 @@ export function WalletScreen() {
           style={styles.input}
         />
         <Button
-          title={isSigning ? 'Send again' : 'Sign'}
-          disabled={message.length === 0}
+          title={isSigning ? 'Approve in your wallet…' : 'Sign'}
+          disabled={isSigning || message.length === 0}
           onPress={() => void handleSign()}
         />
         {isSigning && (
           <Text style={styles.hint}>
-            Approve in your wallet. If nothing shows up there, come back and send it again.
+            Nothing to approve in VESPR? Disconnect there and here, then connect again.
           </Text>
         )}
         {signature && (

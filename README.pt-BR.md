@@ -38,7 +38,7 @@ Você precisa do Node.js 22, de um celular Android com a VESPR em preprod e do [
 
 A VESPR para iOS ainda não aceita o link no mesmo aparelho. Nesse caso, use o QR code.
 
-Se a VESPR pedir para encerrar a conexão atual logo depois de você desconectar, espere alguns segundos e conecte de novo. Ela só fica sabendo da desconexão quando é aberta.
+**Problema conhecido:** depois de ser fechada por completo, a VESPR para Android deixa de responder aos apps que já estavam conectados. Os pedidos de assinatura não aparecem, e ela pode pedir para encerrar a conexão atual. Desconecte o app dentro da VESPR e conecte de novo.
 
 ## Como usar o hook
 
