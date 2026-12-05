@@ -36,14 +36,12 @@ export interface CardanoTransport {
   /** Ends the session, or cancels a `connect` that is still waiting. */
   disconnect(): Promise<void>;
   /**
-   * Sends a CIP-30 call, e.g. `request('signData', [...])`. `onSent` runs once the
-   * wallet can see the request, which is the moment to bring it to the front.
+   * Sends a CIP-30 call, e.g. `request('signData', [...])`. With `openWallet`, the
+   * wallet app comes to the front so the user can approve.
    */
-  request<T>(method: string, params?: unknown[], onSent?: () => void): Promise<T>;
+  request<T>(method: string, params?: unknown[], options?: { openWallet?: boolean }): Promise<T>;
   /** Reports changes started by the wallet: new account, or `null` when it disconnects. */
   subscribe(listener: (session: CardanoSession | null) => void): () => void;
-  /** Opens the wallet app so the user can approve a request. */
-  openWallet(): Promise<void>;
   /** Called when the app returns to the foreground. */
   resume?(): Promise<void>;
 }

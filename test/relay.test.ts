@@ -63,10 +63,9 @@ test.skipIf(!projectId)('connects, signs, rejects and disconnects', { timeout: 9
   });
   expect(session).toEqual({ address: ADDRESS, walletName: 'Simulated wallet', network: 'preprod' });
 
-  let sent = 0;
-  const signed = await transport.request('signData', [bech32ToHex(ADDRESS), 'c0de'], () => sent++);
+  const signed = await transport.request('signData', [bech32ToHex(ADDRESS), 'c0de'], { openWallet: true });
   expect(signed).toEqual({ signature: 'c0de', key: 'a4' });
-  expect(sent).toBe(1);
+  expect(opened).toEqual([expect.stringMatching(/^vespr:\/\/wc\?requestId=\d+&sessionTopic=[0-9a-f]{64}$/)]);
 
   await expect(transport.request('signTx', ['00'])).rejects.toMatchObject({ code: -3, message: 'Refused' });
   expect(await transport.restore()).toEqual(session);

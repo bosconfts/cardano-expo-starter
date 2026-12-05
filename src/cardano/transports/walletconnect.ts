@@ -126,7 +126,11 @@ export class WalletConnectTransport implements CardanoTransport {
     await client.disconnect({ topic: session.topic, reason: USER_DISCONNECTED });
   }
 
-  async request<T>(method: string, params: unknown[] = [], onSent?: () => void): Promise<T> {
+  async request<T>(
+    method: string,
+    params: unknown[] = [],
+    { openWallet = false }: { openWallet?: boolean } = {},
+  ): Promise<T> {
     const client = await this.getClient();
     const session = this.session;
     if (!session) throw new CardanoWalletError('No wallet connected');
@@ -135,7 +139,10 @@ export class WalletConnectTransport implements CardanoTransport {
     const handleSent = (event: SignClientTypes.EventArguments['session_request_sent']) => {
       if (event.topic !== session.topic || event.request.method !== wireMethod) return;
       client.off('session_request_sent', handleSent);
-      onSent?.();
+      if (!openWallet) return;
+      const link = `${this.scheme}://wc?requestId=${event.id}&sessionTopic=${event.topic}`;
+      // If it cannot open, the wallet may be on another device.
+      this.options.openUrl(link).catch(() => {});
     };
     client.on('session_request_sent', handleSent);
 
@@ -157,10 +164,6 @@ export class WalletConnectTransport implements CardanoTransport {
   subscribe(listener: (session: CardanoSession | null) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
-  }
-
-  async openWallet(): Promise<void> {
-    await this.options.openUrl(`${this.scheme}://wc`);
   }
 
   /**

@@ -103,9 +103,8 @@ export function CardanoMobileProvider({
     async (message: string) => {
       if (!address) throw new CardanoWalletError('No wallet connected');
       const payload = Buffer.from(message, 'utf8').toString('hex');
-      return transport.request<DataSignature>('signData', [bech32ToHex(address), payload], () => {
-        // If it cannot open, the wallet may be on another device.
-        transport.openWallet().catch(() => {});
+      return transport.request<DataSignature>('signData', [bech32ToHex(address), payload], {
+        openWallet: true,
       });
     },
     [transport, address],
