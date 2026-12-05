@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { formatAda, useCardanoMobile, type DataSignature, type Funds } from '../cardano';
@@ -11,6 +11,7 @@ export function WalletScreen() {
   const [signature, setSignature] = useState<DataSignature | null>(null);
   const [isSigning, setIsSigning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const lastAttempt = useRef(0);
 
   const loadFunds = useCallback(async () => {
     setError(null);
@@ -26,15 +27,19 @@ export function WalletScreen() {
   }, [loadFunds]);
 
   async function handleSign() {
+    // A wallet that was asleep can miss a request, so the user may send another.
+    const attempt = ++lastAttempt.current;
+    const isLatest = () => attempt === lastAttempt.current;
     setError(null);
     setSignature(null);
     setIsSigning(true);
     try {
-      setSignature(await signData(message));
+      const signed = await signData(message);
+      if (isLatest()) setSignature(signed);
     } catch (reason) {
-      setError((reason as Error).message);
+      if (isLatest()) setError((reason as Error).message);
     } finally {
-      setIsSigning(false);
+      if (isLatest()) setIsSigning(false);
     }
   }
 
@@ -73,10 +78,15 @@ export function WalletScreen() {
           style={styles.input}
         />
         <Button
-          title={isSigning ? 'Approve in your wallet…' : 'Sign'}
-          disabled={isSigning || message.length === 0}
+          title={isSigning ? 'Send again' : 'Sign'}
+          disabled={message.length === 0}
           onPress={() => void handleSign()}
         />
+        {isSigning && (
+          <Text style={styles.hint}>
+            Approve in your wallet. If nothing shows up there, come back and send it again.
+          </Text>
+        )}
         {signature && (
           <Text selectable style={styles.mono}>
             {signature.signature}
@@ -103,6 +113,7 @@ const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 24, fontWeight: '700' },
   card: { backgroundColor: colors.card, borderRadius: 16, gap: 12, padding: 16 },
   cardTitle: { color: colors.muted, fontSize: 14, fontWeight: '600' },
+  hint: { color: colors.muted, fontSize: 14 },
   mono: { color: colors.text, fontFamily: 'monospace', fontSize: 13 },
   balance: { color: colors.text, fontSize: 28, fontWeight: '700' },
   utxo: { flexDirection: 'row', justifyContent: 'space-between' },
